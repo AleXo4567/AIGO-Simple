@@ -1,0 +1,10 @@
+{
+  "name": "aigo-coursework",
+  "private": true,
+  "scripts": {
+    "start": "START.cmd",
+    "backend": "cd backend && ..\\.runtime\\python\\tools\\python.exe -m uvicorn orchestrator:app --host 127.0.0.1 --port 8016",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix client test -- --watch=false"
+  }
+}

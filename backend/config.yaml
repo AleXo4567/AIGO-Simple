@@ -1,0 +1,11 @@
+ollama_url: "http://127.0.0.1:11434"
+ollama_model: "mimo-v2.6:9b"
+cloud_model: "gpt-6.1-sol"
+# Дополнительные модели чата AITUNNEL
+cloud_models:
+  claude-sonnet-5.5: Claude Sonnet 5.5
+  gemini-3.8-flash: Gemini 3.8 Flash
+  deepseek-v4.1-flash-1214: DeepSeek V4.1 Flash 1214
+  qwen4-max: Qwen4 Max
+  mimo-v2.6-pro: MiMo V2.6 Pro
+image_model: "gpt-image-2.5-sunburst"

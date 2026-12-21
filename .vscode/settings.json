@@ -1,0 +1,7 @@
+{
+  "terminal.integrated.env.windows": {
+    "Path": "${workspaceFolder}\\.runtime\\node\\node-v24.15.0-win-x64;${env:Path}"
+  },
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.runtime\\python\\tools\\python.exe",
+  "python.terminal.useEnvFile": true
+}

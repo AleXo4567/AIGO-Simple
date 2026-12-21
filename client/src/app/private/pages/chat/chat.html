@@ -1,0 +1,118 @@
+<section class="chat-panel relative flex flex-col h-full bg-zinc-950 text-white">
+  <header class="flex items-center justify-between p-4">
+    <button class="px-4 py-2 rounded-full bg-zinc-800 hover:bg-zinc-700" (click)="historyOpen = !historyOpen">История</button>
+    <button class="text-blue-400 px-4 py-2" [disabled]="chat.busy()" (click)="openDialog()">+ Новый диалог</button>
+  </header>
+
+  @if (historyOpen) {
+    <div class="absolute inset-0 z-10 bg-black/50" (click)="historyOpen = false"></div>
+    <aside class="absolute top-3 left-2 z-20 w-80 max-w-full max-h-[85%] overflow-auto rounded-2xl bg-zinc-900 p-4 border border-white/10">
+      <div class="flex justify-between mb-3">
+        <h2 class="font-bold">История</h2>
+        <button aria-label="Закрыть историю" (click)="historyOpen = false">×</button>
+      </div>
+      @for (item of chat.sessions(); track item.id) {
+        <div class="flex items-center hover:bg-zinc-800 rounded-xl">
+          <button class="text-left truncate flex-1 p-3" [disabled]="chat.busy()" (click)="openDialog(item.id)">{{ item.title }}</button>
+          <button class="p-2 text-zinc-400 hover:text-red-400" title="Удалить чат" [disabled]="chat.busy()" (click)="deleteDialog(item.id)">×</button>
+        </div>
+      } @empty { <p class="text-zinc-400">История пуста</p> }
+    </aside>
+  }
+
+  <div class="overflow-y-auto px-4" [class.flex-1]="chat.messages().length || chat.busy()">
+    <div class="max-w-3xl mx-auto space-y-4 pb-4">
+      @for (message of chat.messages(); track $index) {
+        <article class="w-fit max-w-[90%] rounded-2xl px-5 py-3 break-words"
+                 [class]="message.role === 'user' ? 'ml-auto bg-blue-600 rounded-br-sm' : 'bg-zinc-800 rounded-bl-sm'">
+          <p class="whitespace-pre-wrap">{{ message.content }}</p>
+          @if (message.proposal; as task) {
+            <section class="mt-2 border-t border-zinc-700 pt-3">
+              <h3 class="font-semibold text-blue-300">{{ task.title }}</h3>
+              <ol class="my-3 list-decimal pl-5 space-y-1 marker:text-zinc-400">
+                @for (step of task.steps; track $index) { <li>{{ step }}</li> }
+              </ol>
+              @if (task.status === 'pending') {
+                <fieldset class="flex flex-wrap gap-2 text-sm" [disabled]="chat.busy()">
+                  <button class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2" (click)="decide(task, true)">Создать задачу</button>
+                  <button class="rounded-xl bg-zinc-700 hover:bg-zinc-600 px-4 py-2" (click)="decide(task, false)">Отмена</button>
+                </fieldset>
+              } @else {
+                <small class="text-blue-300">{{ task.status === 'created' ? 'Задача создана' : 'Создание отменено' }}</small>
+              }
+            </section>
+          }
+          @if (message.file; as file) {
+            <app-attachment [file]="file"></app-attachment>
+          }
+          @if (settings().showSources) {
+            @for (source of message.sources; track $index) {
+              @if (source.url) {
+                <a class="block text-blue-300 underline mt-2 text-sm" [href]="source.url" target="_blank" rel="noreferrer">{{ source.title }}</a>
+              } @else { <small class="block mt-2 text-blue-300">{{ source.title }}</small> }
+            }
+          }
+        </article>
+      }
+      @if (pending()) { <p class="text-right text-zinc-300">{{ pending() }}</p> }
+      @if (chat.busy()) { <p role="status" class="animate-pulse text-blue-300">Подождите…</p> }
+      <div #bottom></div>
+    </div>
+  </div>
+
+  <div class="w-full max-w-3xl mx-auto px-3 pb-5" [class.my-auto]="!chat.messages().length && !chat.busy()">
+    @if (!chat.messages().length && !chat.busy()) {
+      <h1 class="text-center text-3xl font-semibold mb-7 tracking-tight">Чем могу помочь?</h1>
+    }
+    <form (ngSubmit)="send()" class="rounded-3xl bg-zinc-900 border border-white/10 p-4 shadow-xl shadow-blue-950/30 focus-within:border-blue-500/60">
+      <fieldset [disabled]="chat.busy()" class="min-w-0">
+        <div class="flex flex-wrap gap-1">
+          @for (option of modes; track option.id) {
+            <button type="button" class="rounded-full px-3 py-1.5 text-sm hover:bg-white/10"
+                    [class]="mode === option.id ? 'bg-blue-500/20 text-blue-300' : 'text-zinc-400'"
+                    [attr.aria-pressed]="mode === option.id" (click)="mode = option.id; file = undefined; chat.error.set('')">{{ option.label }}</button>
+          }
+        </div>
+        <div class="text-sm text-zinc-400 mt-2">
+          @switch (mode) {
+            @case ('memory') { Город = Казань · ? — показать факты · Забыть город — удалить факт }
+            @case ('image') { Опишите изображение. Для генерации нужен облачный ключ AITUNNEL. }
+            @case ('web') { Поисковый запрос уйдёт в интернет. }
+            @case ('knowledge') { Поиск по материалам из папки backend/knowledge. }
+          }
+          @if (model !== 'local' && mode !== 'memory' && mode !== 'image') {
+            <p>В облако передаются вопрос, контекст, факты и найденные материалы.</p>
+          }
+          @if (file) {
+            <button type="button" class="text-blue-300" (click)="file = undefined">{{ file.name }} ×</button>
+            <p>До 10 МБ. Файл сохранится в истории без анализа содержимого.</p>
+          }
+        </div>
+        <textarea [(ngModel)]="text" name="text" (keydown)="onEnter($event)" maxlength="8000" rows="2"
+                  class="bg-transparent outline-none resize-none w-full py-3" placeholder="Напишите сообщение…"></textarea>
+        <div class="flex items-center gap-2">
+          @if (mode === 'chat') {
+            <input hidden #upload type="file" (change)="file = upload.files?.[0]; upload.value = ''">
+            <button type="button" title="Прикрепить файл" class="text-xl px-2 text-zinc-300" (click)="upload.click()">＋</button>
+          }
+          @if (mode !== 'memory' && mode !== 'image') {
+            <select name="model" aria-label="Модель" [(ngModel)]="model" class="bg-zinc-800 p-2 rounded-xl text-sm min-w-0">
+              <optgroup label="Облачные">
+                <option value="cloud">GPT-6.1 Sol</option>
+                @for (item of extraModels(); track item.id) {
+                  <option [value]="item.id">{{ item.name }}</option>
+                }
+              </optgroup>
+              <optgroup label="Локальные (внешняя Ollama)">
+                <option value="local">MiMo 9B</option>
+              </optgroup>
+            </select>
+          }
+          <button type="submit" [disabled]="!text.trim() && !file"
+                  class="ml-auto bg-blue-600 hover:bg-blue-500 disabled:bg-zinc-800 disabled:text-zinc-500 font-medium px-4 py-2 rounded-xl">Отправить</button>
+        </div>
+      </fieldset>
+    </form>
+    @if (chat.error()) { <p role="alert" class="text-red-400 mt-2">{{ chat.error() }}</p> }
+  </div>
+</section>

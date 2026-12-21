@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration name="AIGO - Full Stack" type="CompoundRunConfigurationType">
+    <toRun name="AIGO - Angular" type="js.build_tools.npm" />
+    <toRun name="AIGO - BFF" type="js.build_tools.npm" />
+    <toRun name="AIGO - Python LLM" type="js.build_tools.npm" />
+    <method v="2" />
+  </configuration>
+</component>

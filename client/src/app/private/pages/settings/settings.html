@@ -1,0 +1,33 @@
+<div class="fixed inset-0 z-[100] grid place-items-center bg-black/70 p-4" (click)="closeModal.emit()">
+  <form role="dialog" aria-label="Настройки" (ngSubmit)="save()" (click)="$event.stopPropagation()"
+        class="w-full max-w-md space-y-5 overflow-auto max-h-full bg-zinc-900 text-white border border-white/10 rounded-3xl p-7">
+    <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold">Настройки</h2>
+      <button type="button" aria-label="Закрыть" class="text-2xl" (click)="closeModal.emit()">×</button>
+    </div>
+    <label class="block">Имя в кабинете
+      <input name="name" [(ngModel)]="form.displayName" maxlength="40"
+             class="block w-full mt-2 p-3 rounded-xl bg-zinc-800">
+    </label>
+    <label class="block">Модель для новых диалогов
+      <select name="model" [(ngModel)]="form.defaultModel" class="block w-full mt-2 p-3 rounded-xl bg-zinc-800">
+        <optgroup label="Облачные">
+          <option value="cloud">GPT-6.1 Sol</option>
+          @for (item of service.extraModels(); track item.id) {
+            <option [value]="item.id">{{ item.name }}</option>
+          }
+        </optgroup>
+        <optgroup label="Локальные (внешняя Ollama)">
+          <option value="local">MiMo 9B</option>
+        </optgroup>
+      </select>
+    </label>
+    <label class="block"><input type="checkbox" name="enter" [(ngModel)]="form.sendOnEnter"> Отправлять по Enter</label>
+    <label class="block"><input type="checkbox" name="scroll" [(ngModel)]="form.autoScroll"> Прокручивать к ответу</label>
+    <label class="block"><input type="checkbox" name="links" [(ngModel)]="form.showSources"> Показывать источники</label>
+    <div class="flex justify-between items-center">
+      <button type="button" class="text-zinc-400 hover:text-white" (click)="reset()">Сбросить</button>
+      <button [disabled]="!form.displayName.trim()" class="px-5 py-3 bg-blue-600 rounded-xl disabled:opacity-50">Сохранить</button>
+    </div>
+  </form>
+</div>

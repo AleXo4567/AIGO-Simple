@@ -1,0 +1,68 @@
+<div class="min-h-screen flex items-center justify-center bg-zinc-950 relative overflow-hidden">
+  <!-- Фоновое свечение -->
+  <div class="absolute top-1/3 left-1/3 w-96 h-96 bg-blue-600 rounded-full mix-blend-screen filter blur-[120px] opacity-15"></div>
+
+  <!-- Полупрозрачная карточка -->
+  <div class="relative bg-black/40 backdrop-blur-xl p-10 rounded-2xl shadow-2xl w-full max-w-md border border-white/10">
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-black tracking-wider text-blue-500 mb-2">AIGO</h1>
+      <p class="text-gray-400">Создание аккаунта</p>
+    </div>
+
+    <!-- Блок вывода ошибки -->
+    @if (errorMessage()) {
+      <div class="mb-5 bg-red-500/10 border border-red-500/50 text-red-400 text-sm p-3 rounded-lg text-center animate-pulse">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1">Ваше имя</label>
+        <input type="text" formControlName="name" maxlength="40"
+               class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all duration-300 text-white placeholder-gray-500 disabled:opacity-50"
+               placeholder="Иван Иванов">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1">Логин (Email)</label>
+
+        <input type="email" formControlName="email" maxlength="254"
+               class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all duration-300 text-white placeholder-gray-500 disabled:opacity-50"
+               placeholder="name@example.com">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1">Пароль</label>
+        <input type="password" formControlName="password" maxlength="128"
+               class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all duration-300 text-white placeholder-gray-500 disabled:opacity-50"
+               placeholder="••••••••">
+      </div>
+
+      <button type="submit" [disabled]="isLoading() || status() !== 'VALID'"
+              class="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-blue-600/50 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 shadow-[0_0_15px_rgba(37,99,235,0.3)] mt-2">
+        @if (isLoading()) {
+          <div class="flex items-center justify-center gap-2">
+            <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Создание...</span>
+          </div>
+        } @else {
+          <span>Зарегистрироваться</span>
+        }
+      </button>
+      <label class="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" formControlName="consent"> Согласен с правилами использования</label>
+      @if (form.controls.email.hasError('taken')) {
+        <p role="alert" class="text-red-400">Этот email уже занят</p>
+      } @else if (form.controls.email.hasError('offline')) {
+        <p role="alert" class="text-red-400">Не удалось проверить email. Проверьте соединение и измените поле.</p>
+      } @else if (form.touched && form.invalid) { <p class="text-red-400 text-sm">Нужны имя от 2 до 40 символов, корректный email, пароль от 6 до 128 символов и согласие с правилами.</p> }
+    </form>
+
+    <div class="mt-8 text-center text-sm text-gray-400">
+      Уже есть аккаунт? <a routerLink="/auth/login" class="text-blue-400 hover:text-blue-300 font-medium transition-colors">Войти</a>
+    </div>
+  </div>
+</div>

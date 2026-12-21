@@ -1,0 +1,60 @@
+<div class="max-w-5xl mx-auto p-6 h-full flex flex-col">
+
+  <!-- Заголовок -->
+  <div class="mb-8 shrink-0">
+    <h1 class="text-3xl font-bold text-white mb-2 tracking-tight">Таск-трекер</h1>
+    <p class="text-gray-400">Управляйте своими задачами и шагами</p>
+  </div>
+
+  <!-- Форма добавления -->
+  <form #taskForm="ngForm" (ngSubmit)="onAddTask()" class="flex gap-4 mb-8 shrink-0">
+    <input
+      type="text"
+      name="title" required minlength="1" [(ngModel)]="newTaskTitle"
+      placeholder="Новая задача..."
+      class="min-w-0 flex-1 bg-white/5 border border-white/10 rounded-xl px-5 py-3 text-white focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all duration-300 placeholder-gray-500">
+    <button
+      type="submit" [disabled]="taskForm.invalid || !newTaskTitle.trim()"
+      class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded-xl font-bold transition-all duration-300 shadow-[0_0_15px_rgba(37,99,235,0.3)] hover:shadow-[0_0_25px_rgba(37,99,235,0.5)]">
+      Добавить
+    </button>
+  </form>
+
+  @if (error()) { <p role="alert" class="text-red-400 mb-4">{{ error() }}</p> }
+  <!-- Список задач -->
+  <div class="space-y-3 overflow-y-auto pr-2 pb-4">
+    @for (task of taskService.tasks(); track task.id) {
+      <div class="bg-white/5 border border-white/10 rounded-xl p-5 flex justify-between items-center flex-wrap gap-2 group hover:bg-white/10 hover:border-blue-500/30 transition-all duration-300 animate-fade-in-up cursor-pointer">
+
+        <!-- Клик по задаче ведет в карточку -->
+        <a [routerLink]="['/app/tasks', task.id]" class="flex items-center gap-4 flex-1">
+          <!-- Индикатор статуса -->
+          <div class="w-3 h-3 rounded-full shadow-sm"
+               [class.bg-green-500]="task.status === 'done'"
+               [class.bg-yellow-500]="task.status === 'in_progress'"
+               [class.bg-gray-600]="task.status === 'todo'"></div>
+          <span class="text-gray-200 break-all font-medium text-lg group-hover:text-blue-400 transition-colors">{{ task.title }}</span>
+        </a>
+
+        @if (editingId === task.id) {
+          <input [(ngModel)]="editTitle" [ngModelOptions]="{standalone: true}" class="bg-zinc-800 text-white px-2 py-1 rounded-lg" aria-label="Название задачи">
+          <button (click)="saveEdit(task.id)" class="text-green-400 px-2">Сохранить</button>
+          <button (click)="editingId = null" class="text-gray-400 px-2">Отмена</button>
+        } @else { <button (click)="startEdit(task.id, task.title)" class="text-blue-400 px-2">Изменить</button> }
+        <!-- Кнопка удаления (иконка) -->
+        <button
+          (click)="deleteTask(task.id)"
+          class="text-gray-500 hover:text-red-400 hover:bg-red-500/10 p-2 rounded-lg transition-all duration-300 opacity-70 group-hover:opacity-100"
+          title="Удалить задачу">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+          </svg>
+        </button>
+      </div>
+    } @empty {
+      <div class="text-center py-16 bg-white/5 rounded-xl border border-white/10 border-dashed">
+        <p class="text-gray-500">Список задач пуст. Создайте первую!</p>
+      </div>
+    }
+  </div>
+</div>

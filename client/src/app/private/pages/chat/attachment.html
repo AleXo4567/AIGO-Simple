@@ -1,0 +1,7 @@
+@if (url()) {
+  <img class="rounded-xl max-h-96 mt-2" [src]="url()" alt="Результат генерации">
+}
+<button type="button" class="block mt-2 underline" (click)="download()">
+  Скачать {{ file().name }}
+</button>
+@if (error()) { <p role="alert">Файл недоступен. Проверьте вход в аккаунт.</p> }
